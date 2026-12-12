@@ -1,0 +1,53 @@
+# AIvanTO – aivanto.fi
+
+Yrityksen markkinointisivusto. Staattinen Astro 7 -sivusto kansiossa `dimensional-disk/`,
+julkaistaan GitHub Actionsilla GitHub Pagesiin (`main`-haara → aivanto.fi).
+Rakenne kuvattu: [README.md](README.md).
+
+## Komennot (aja kansiossa `dimensional-disk/`)
+
+- `npm run build` – tuotantobuild `dist/`-kansioon. Aja aina ennen committia.
+- `npm run preview` – esikatselu buildista. **CSP toimii vain tässä, ei dev-tilassa.**
+- `npx astro dev --background` / `astro dev stop` – kehityspalvelin taustalla.
+- `npx astro check` – tyyppitarkistus.
+- `npm audit` – riippuvuuksien haavoittuvuudet (tavoite: 0).
+
+## Konventiot
+
+- Kieli: kaikki sivuston teksti suomeksi, sinuttelu/teitittely kuten olemassa olevassa sisällössä
+  ("te"-muoto asiakkaasta). Koodikommentit suomeksi.
+- Palvelut ovat Markdown-tiedostoja `src/content/services/`; skeema `src/content.config.ts`.
+  Uusi palvelu = uusi `.md` + ikoni `src/lib/services.ts` → `serviceIcons`.
+- Sisäiset linkit rakennetaan `BASE_URL`-pohjalla (`const base = import.meta.env.BASE_URL.replace(/\/$/, '')`).
+- Värit ja fontit vain `Layout.astro`:n CSS-muuttujista (`--navy`, `--orange-dark`, …). Tekstissä
+  käytetään `--orange-dark`, ei `--orange` (kontrasti).
+- Toimintakehotukset vievät aina yhteydenottolomakkeelle (`/yhteydenotto/`), ei suoria sähköpostilinkkejä.
+- Saavutettavuus: `alt`-tekstit, `aria-label` ikonipainikkeille, näkyvä fokus, `prefers-reduced-motion`.
+
+## Tietoturva – ehdottomat säännöt
+
+1. **Ei salaisuuksia repoon.** Ei API-avaimia, tokeneita, `.env`-tiedostoja eikä yksityisiä avaimia.
+   Staattisella sivulla ei ole palvelinpuolta: kaikki `src/`- ja `public/`-sisältö on julkista.
+2. **CSP** määritellään `dimensional-disk/astro.config.mjs` → `security.csp`. Älä lisää
+   `'unsafe-inline'`- tai `'unsafe-eval'`-arvoja, inline-`style=""`-attribuutteja, `is:inline`-skriptejä
+   äläkä `set:html`-käyttöä ilman katselmointia. Uusi ulkoinen palvelu → lisää domain vain
+   tarvittavaan direktiiviin ja perustele commit-viestissä.
+3. **Ulkoiset linkit** `target="_blank"` → aina `rel="noopener noreferrer"`.
+4. **Ei kolmannen osapuolen skriptejä** (analytiikka, chat, CDN-kirjastot) ilman erillistä päätöstä:
+   ne vaativat myös tietosuojaselosteen (`tietosuoja.astro`) päivityksen ja evästeiden arvioinnin.
+5. **Riippuvuudet:** uusi npm-paketti vain perustellusta syystä; tarkista ylläpito ja `npm audit`.
+   `package.json`:n `overrides` korjaa transitiiviset haavoittuvuudet – älä poista ilman tarkistusta.
+6. **GitHub Actions:** actionit lukitaan commit-SHA:han (`uses: x/y@<sha> # vX.Y.Z`), oikeudet
+   työkohtaisesti minimiin. Älä lisää `pull_request_target`-triggeriä.
+7. **Git:** ei `--force`-pushia `main`-haaraan, ei `--no-verify`-ohituksia. Commitit allekirjoitetaan
+   SSH-avaimella (ks. `scripts/setup-ssh-aivanto.ps1`).
+8. Henkilötiedot (puhelinnumerot, kuvat) vain niiltä, jotka ovat antaneet luvan julkaisuun.
+
+## Agentit (`.claude/agents/`)
+
+| Agentti | Milloin |
+|---|---|
+| `astro-kehittaja` | Uudet sivut, komponentit, tyylit, rakennemuutokset |
+| `sisaltoeditori` | Palvelukuvaukset, sivutekstit, SEO-otsikot ja -kuvaukset |
+| `laatutarkastaja` | Ennen julkaisua: build, linkit, saavutettavuus, SEO, riippuvuudet |
+| `tietoturva-auditoija` | Ennen julkaisua ja aina kun lisätään ulkoinen palvelu, paketti tai workflow-muutos |
