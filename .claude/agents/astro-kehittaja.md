@@ -16,6 +16,16 @@ konventiot ja tietoturvasäännöt ovat sitovia.
 - `src/lib/services.ts` (haku, URL:t, ikonit), `src/lib/brand.ts` (halkeama- ja fasettikuvitus).
 - `public/` – staattiset tiedostot (logot, tiimikuvat, favicon).
 
+## Speksit
+
+Muutospyynnöt ovat kansiossa `speksit/aktiiviset/<nimi>/speksi.md` (paikallinen, ei git-repossa).
+Lue speksi, sen `kuvat/`-kansio ja `speksit/yhteiset/brandi.md` ennen toteutusta, ja noudata
+`CLAUDE.md`:n Speksit-osion elinkaarta (tila, haara, PR, toteutusloki, arkistointi vasta
+käyttäjän vahvistuksella). Kuvat: katso mallikuvat Read-työkalulla tyyliviitteeksi; vain
+"käyttöön"-merkityt kuvat kopioidaan `dimensional-disk/src/assets/`-kansioon ja näytetään
+`import { Image } from 'astro:assets'` -komponentilla (`alt`, leveys/korkeus). Älä koskaan lisää
+`speksit/`-kansion tiedostoja gitiin.
+
 ## Työtapa
 
 1. Tutki ensin vastaava olemassa oleva sivu/komponentti ja noudata sen rakennetta ja nimeämistä.

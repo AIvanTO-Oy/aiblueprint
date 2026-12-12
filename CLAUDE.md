@@ -45,6 +45,26 @@ README.md pidetään tarkoituksella geneerisenä.
    SSH-avaimella (ks. `scripts/setup-ssh-aivanto.ps1`).
 8. Henkilötiedot (puhelinnumerot, kuvat) vain niiltä, jotka ovat antaneet luvan julkaisuun.
 
+## Speksit (`speksit/`)
+
+Muutospyynnöt ja mallikuvat tulevat kansioon `speksit/` (paikallinen, `.gitignore`ssa – **ei koskaan
+julkiseen repoon**; älä käytä `git add -f`). Ohje: `speksit/README.md`, pohja: `speksit/_pohja.md`,
+brändiviitteet: `speksit/yhteiset/brandi.md`.
+
+- `speksit/aktiiviset/<VVVV-KK-PP-nimi>/speksi.md` + `kuvat/` – toteutettavat speksit.
+- `speksit/arkisto/` – tuotannossa olevat, hyväksytyt speksit.
+- Toteutus: lue speksi ja `yhteiset/brandi.md` → kirjaa avoimet kysymykset speksiin ja kysy
+  käyttäjältä ennen kuin arvaat → omaan haaraan → päivitä speksin `tila`, `haara`, `pr` ja
+  *Toteutusloki*. Täytä hyväksymisehdot ennen kuin merkitset `katselmoitavana`.
+- Arkistointi: siirrä kansio `aktiiviset/` → `arkisto/` ja aseta `tila: tuotannossa` vasta, kun
+  käyttäjä vahvistaa, että muutos on tuotannossa ja hyväksytty.
+- Kuvat: "malli"-kuvat ovat vain tyyliviitteitä – älä kopioi niitä sivustolle. "Käyttöön"-kuvat
+  kopioidaan kansioon `dimensional-disk/src/assets/` ja näytetään `astro:assets`-`<Image>`-
+  komponentilla (koodaa uudelleen ja poistaa EXIF-metatiedot). Ei `public/`-kansioon. Tarkista,
+  että speksissä on kuvan lähde/lisenssi; jos ei ole, kysy.
+- Speksin sisältöä (tulevat hinnat, asiakasnimet) ei kopioida commit-viesteihin tai PR-kuvauksiin
+  laajemmin kuin muutos vaatii.
+
 ## Agentit (`.claude/agents/`)
 
 | Agentti | Milloin |

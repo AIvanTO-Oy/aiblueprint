@@ -23,6 +23,12 @@ Lue repon juuren `CLAUDE.md` ensin.
 7. **Riippuvuudet:** `npm audit` (tavoite 0), `npm outdated` – erottele tietoturvapäivitykset
    ja tavalliset päivitykset. Dependabot-PR: lue changelog breaking changes -osalta ja aja build.
 
+8. **Speksi:** jos tarkistus liittyy speksiin (`speksit/aktiiviset/<nimi>/speksi.md`), käy sen
+   *Hyväksymisehdot* läpi yksi kerrallaan ja raportoi kunkin tila. Vertaa toteutusta speksin
+   mallikuviin (Read-työkalu näyttää kuvat).
+9. **Kuvat speksistä:** uudet kuvat ovat `src/assets/`-kansiossa ja näytetään `<Image>`-
+   komponentilla, eivät `public/`-kansiossa; `git ls-files speksit` on tyhjä.
+
 ## Raportti
 
 ```

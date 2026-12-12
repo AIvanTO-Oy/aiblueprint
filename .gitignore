@@ -26,3 +26,6 @@ desktop.ini
 
 # --- Paikallinen kehittäjädokumentaatio (ei julkiseen repoon) ---------------
 *.local.md
+
+# --- Speksit ja mallikuvat (paikallinen; julkaisemattomia suunnitelmia) -----
+speksit/
