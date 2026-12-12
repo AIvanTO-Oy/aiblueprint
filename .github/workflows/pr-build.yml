@@ -1,0 +1,61 @@
+# Tarkistaa jokaisen mainiin kohdistuvan pull requestin ennen mergeä.
+# Asetetaan pakolliseksi tarkistukseksi rulesetissä (Require status checks to pass: "PR build").
+#
+# Tietoturva: pull_request (ei pull_request_target) -> forkeista tulevat PR:t ajetaan
+# ilman salaisuuksia ja vain lukuoikeuksin. Actionit SHA-lukittu.
+name: PR build
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: pr-build-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: PR build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: dimensional-disk
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: dimensional-disk/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Audit dependencies
+        run: npm audit --audit-level=moderate
+
+      - name: Build
+        run: npm run build
+
+      - name: Verify CSP on every page
+        run: |
+          missing=0
+          while IFS= read -r f; do
+            if ! grep -q 'http-equiv="content-security-policy"' "$f"; then
+              echo "::error file=$f::CSP-meta puuttuu"; missing=1
+            fi
+            if grep -qE "unsafe-inline|unsafe-eval" "$f"; then
+              echo "::error file=$f::CSP sisältää unsafe-arvon"; missing=1
+            fi
+          done < <(find dist -name '*.html')
+          exit $missing
