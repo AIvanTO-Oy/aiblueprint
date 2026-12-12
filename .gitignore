@@ -1,0 +1,25 @@
+# --- Salaisuudet: näitä ei koskaan commitoida -------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+id_rsa*
+id_ed25519*
+id_ecdsa*
+*.ppk
+secrets.*
+credentials*.json
+.npmrc
+
+# --- Claude Code: henkilökohtaiset asetukset --------------------------------
+.claude/settings.local.json
+
+# --- Käyttöjärjestelmä / editori ---------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp

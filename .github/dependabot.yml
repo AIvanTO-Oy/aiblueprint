@@ -1,0 +1,28 @@
+# Automaattiset tietoturva- ja versiopäivitykset pull requesteina.
+# Jokainen PR katselmoidaan ja testataan (npm run build) ennen mergeä.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /dimensional-disk
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      astro:
+        patterns: ['astro', '@astrojs/*']
+      fonts:
+        patterns: ['@fontsource/*']
+    commit-message:
+      prefix: deps
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: ci

@@ -1,4 +1,9 @@
 # Rakentaa dimensional-disk-kansion Astro-sivuston ja julkaisee sen GitHub Pagesiin.
+#
+# Tietoturva:
+# - Actionit on lukittu commit-SHA:han (tagia voi siirtää, SHA:ta ei). Dependabot
+#   päivittää SHA:t ja kommentin versionumeron (.github/dependabot.yml).
+# - Oikeudet on rajattu työkohtaisesti minimiin; oletuksena ei mitään.
 name: Deploy to GitHub Pages
 
 on:
@@ -6,10 +11,7 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+permissions: {}
 
 concurrency:
   group: pages
@@ -18,11 +20,15 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
       - name: Build Astro site
-        uses: withastro/action@v6
+        uses: withastro/action@a8b97df764791eb61fbf3338ef713b0e61ae05c5 # v6.1.4
         with:
           path: ./dimensional-disk
           node-version: 22
@@ -30,10 +36,13 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
