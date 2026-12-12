@@ -23,3 +23,6 @@ credentials*.json
 Thumbs.db
 desktop.ini
 *.swp
+
+# --- Paikallinen kehittäjädokumentaatio (ei julkiseen repoon) ---------------
+*.local.md

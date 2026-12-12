@@ -2,7 +2,9 @@
 
 Yrityksen markkinointisivusto. Staattinen Astro 7 -sivusto kansiossa `dimensional-disk/`,
 julkaistaan GitHub Actionsilla GitHub Pagesiin (`main`-haara → aivanto.fi).
-Rakenne kuvattu: [README.md](README.md).
+Rakenne, työnkulku ja tietoturvakäytännöt: `KEHITTAJAOHJE.local.md` (paikallinen, ei repossa –
+repo on julkinen, joten sisäistä dokumentaatiota ei commitoida; `*.local.md` on .gitignoressa).
+README.md pidetään tarkoituksella geneerisenä.
 
 ## Komennot (aja kansiossa `dimensional-disk/`)
 

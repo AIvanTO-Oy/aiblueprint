@@ -1,4 +1,3 @@
-# dimensional-disk – aivanto.fi-sivuston Astro-projekti
+# dimensional-disk
 
-Projektin kuvaus, rakenne, komennot ja tietoturvakäytännöt ovat repon juuren
-[README.md](../README.md)-tiedostossa.
+Astro project for the aivanto.fi website. See the [root README](../README.md).
