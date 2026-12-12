@@ -53,6 +53,8 @@ brändiviitteet: `speksit/yhteiset/brandi.md`.
 
 - `speksit/aktiiviset/<VVVV-KK-PP-nimi>/speksi.md` + `kuvat/` – toteutettavat speksit.
 - `speksit/arkisto/` – tuotannossa olevat, hyväksytyt speksit.
+- `speksit/input/` – vapaamuotoiset toiveet. Skill `/speksaa` (`.claude/skills/speksaa/`)
+  muuntaa ne speksiksi kansioon `aktiiviset/` ja siirtää käsitellyn inputin pois.
 - Toteutus: lue speksi ja `yhteiset/brandi.md` → kirjaa avoimet kysymykset speksiin ja kysy
   käyttäjältä ennen kuin arvaat → omaan haaraan → päivitä speksin `tila`, `haara`, `pr` ja
   *Toteutusloki*. Täytä hyväksymisehdot ennen kuin merkitset `katselmoitavana`.
