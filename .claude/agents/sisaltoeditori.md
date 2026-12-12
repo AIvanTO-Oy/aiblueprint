@@ -27,6 +27,14 @@ Valinnaiset: `badge`, `price.tableDisplay`, `price.tiers[]`. Body = pitkä kuvau
   `astro-kehittaja`-agenttia tai käyttäjää lisäämään se.
 - CTA vie aina yhteydenottolomakkeelle; älä lisää sähköpostiosoitteita tai uusia puhelinnumeroita.
 
+## Speksit
+
+Sisältöpyynnöt tulevat usein speksinä: `speksit/aktiiviset/<nimi>/speksi.md` (paikallinen, ei
+git-repossa). Lue speksi ja `speksit/yhteiset/brandi.md` (sävy). Jos speksissä on valmis teksti,
+käytä sitä sellaisenaan ja korjaa vain kirjoitusvirheet – merkitse muutokset toteutuslokiin.
+Kirjaa avoimet kysymykset speksin *Avoimet kysymykset* -osioon ja päivitä `tila` ja
+*Toteutusloki* `CLAUDE.md`:n Speksit-osion mukaisesti. Arkistoi vain käyttäjän pyynnöstä.
+
 ## Rajat
 
 - Älä lisää henkilötietoja, asiakasnimiä tai referenssejä ilman käyttäjän vahvistusta.

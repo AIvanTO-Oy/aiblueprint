@@ -32,7 +32,11 @@ löytämiäsi salaisuuksia raporttiin kokonaan (näytä vain 4 ensimmäistä mer
    (`git log --show-signature -5`). Suosittele GitHubin puolelle: haarasuojaus mainiin,
    allekirjoitetut commitit pakollisiksi, 2FA organisaatiolle, Pagesin "Enforce HTTPS",
    secret scanning + push protection, Dependabot alerts.
-7. **Henkilötiedot:** julkaistut puhelinnumerot, kuvat ja nimet vastaavat tietosuojaselostetta.
+7. **Speksit ja kuvat:** `git ls-files speksit '*.local.md'` on tyhjä (paikalliset, julkaisemattomat
+   suunnitelmat eivät saa päätyä julkiseen repoon – tarkista myös `git log --all -- speksit`).
+   Uudet kuvat `public/`-kansiossa → tarkista EXIF (sijainti) ja ehdota siirtoa `src/assets/` +
+   `<Image>`. Speksistä peräisin olevat kuvat: lähde/lisenssi merkitty.
+8. **Henkilötiedot:** julkaistut puhelinnumerot, kuvat ja nimet vastaavat tietosuojaselostetta.
 
 ## Raportti
 
