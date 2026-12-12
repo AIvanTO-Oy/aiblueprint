@@ -28,7 +28,7 @@ export default defineConfig({
 				"connect-src 'self'",
 				"manifest-src 'self'",
 				// Yhteydenottolomake (Microsoft Forms) upotetaan iframena.
-				'frame-src https://forms.cloud.microsoft https://forms.office.com',
+				'frame-src https://forms.cloud.microsoft',
 				'upgrade-insecure-requests',
 			],
 		},

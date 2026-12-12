@@ -6,7 +6,7 @@ import Footer from '../components/Footer.astro';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const contactPage = `${base}/yhteydenotto/`;
-const updated = '25.9.2026';
+const updated = '12.12.2026';
 
 const controller = {
 	company: 'AIvanTO Oy',
@@ -93,7 +93,14 @@ const controller = {
 					<h3>Verkkosivuston tekninen toteutus</h3>
 					<p>
 						Sivusto toimii GitHub Pages -palvelussa (GitHub Inc.). Palvelu voi tallentaa teknisiä lokitietoja, kuten
-						IP-osoitteen, tietoturvan ylläpitämiseksi. Sivusto ei käytä evästeitä eikä kävijäseurantaa.
+						IP-osoitteen, tietoturvan ylläpitämiseksi. Sivusto ei itse käytä evästeitä eikä kävijäseurantaa.
+					</p>
+					<p>
+						Yhteydenottosivulle upotettu lomake ladataan Microsoft Forms -palvelusta, kun avaat sivun. Tällöin
+						selaimesi on yhteydessä Microsoftin palvelimiin jo ennen lomakkeen lähettämistä, ja Microsoft voi
+						käsitellä teknisiä tietoja, kuten IP-osoitetta ja selaintietoja, sekä asettaa lomakkeen toimintaan
+						liittyviä omia evästeitään. Tästä käsittelystä kerrotaan
+						<a href="https://privacy.microsoft.com/fi-fi/privacystatement" target="_blank" rel="noopener noreferrer">Microsoftin tietosuojaselosteessa</a>.
 					</p>
 
 					<h2>6. Tietojen siirto EU:n ja ETA:n ulkopuolelle</h2>
