@@ -36,10 +36,15 @@ const contacts = [
 		<section class="form-section">
 			<div class="container form-grid">
 				<div class="form-card">
+					<!-- Tietoturva: sandbox rajaa upotuksen oikeudet lomakkeen tarpeisiin (ei pääsyä
+					     ylätason sivuun, ei navigointia sen ohi). Testaa lomakkeen lähetys muutosten jälkeen. -->
 					<iframe
 						src={`${formUrl}&embed=true`}
 						title="Yhteydenottolomake"
-						allowfullscreen></iframe>
+						loading="lazy"
+						referrerpolicy="strict-origin-when-cross-origin"
+						sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+					></iframe>
 					<p class="form-fallback">
 						Eikö lomake näy? <a href={formUrl} target="_blank" rel="noopener noreferrer">Avaa lomake uuteen ikkunaan</a>.<br />
 						Lue, miten käsittelemme tietojasi: <a href={`${base}/tietosuoja/`}>Tietosuojaseloste</a>.

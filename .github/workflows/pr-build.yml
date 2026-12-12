@@ -38,8 +38,10 @@ jobs:
           cache: npm
           cache-dependency-path: dimensional-disk/package-lock.json
 
+      # Install-skriptejä ei ajeta: build ei tarvitse niitä, ja ne ovat yleinen
+      # toimitusketjuhyökkäysten reitti (haitallinen paketti ajaa koodia asennuksessa).
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Audit dependencies
         run: npm audit --audit-level=moderate
