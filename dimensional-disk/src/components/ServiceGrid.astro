@@ -4,12 +4,13 @@ import type { Service } from '../lib/services';
 
 interface Props {
 	services: Service[];
+	headingLevel?: 'h3' | 'h4';
 }
-const { services } = Astro.props;
+const { services, headingLevel } = Astro.props;
 ---
 
 <div class="service-grid">
-	{services.map((s) => <ServiceCard service={s} />)}
+	{services.map((s) => <ServiceCard service={s} headingLevel={headingLevel} />)}
 </div>
 
 <style>

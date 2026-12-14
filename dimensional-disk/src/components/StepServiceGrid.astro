@@ -1,0 +1,86 @@
+---
+// Palvelukortit askelittain ryhmiteltyinä. Jokaisella ryhmällä on ankkuri (#askel-<id>),
+// johon palvelusivujen "seuraava askel" -linkit osoittavat.
+import ServiceGrid from './ServiceGrid.astro';
+import { stepAnchor, type StepGroup } from '../lib/services';
+
+interface Props {
+	groups: StepGroup[];
+	/** Ankkurit vain yhdelle sivulle (palvelut-sivu), ettei samaa id:tä tule kahdesti. */
+	withAnchors?: boolean;
+}
+const { groups, withAnchors = false } = Astro.props;
+---
+
+<div class="step-groups">
+	{
+		groups.map((g) => (
+			<section class="step-group" id={withAnchors ? stepAnchor(g.step) : undefined} aria-labelledby={`ryhma-${g.step.id}`}>
+				<div class="group-head">
+					<span class="group-num" aria-hidden="true">
+						{g.step.data.number}
+					</span>
+					<div>
+						<h3 id={`ryhma-${g.step.id}`}>
+							<span class="visually-hidden">Askel {g.step.data.number}: </span>
+							{g.step.data.name}
+						</h3>
+						<p>
+							<strong>{g.question}</strong> {g.benefit}.
+						</p>
+					</div>
+				</div>
+				<ServiceGrid services={g.services} headingLevel="h4" />
+			</section>
+		))
+	}
+</div>
+
+<style>
+	.step-groups {
+		display: grid;
+		gap: 56px;
+	}
+	.group-head {
+		display: flex;
+		align-items: flex-start;
+		gap: 16px;
+		margin-bottom: 28px;
+	}
+	.group-num {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 46px;
+		height: 46px;
+		border-radius: 50%;
+		background: var(--navy);
+		color: var(--white);
+		font-family: var(--font-head);
+		font-weight: 800;
+		font-size: 1.15rem;
+	}
+	.step-group:last-child .group-num {
+		background: var(--orange-dark);
+	}
+	h3 {
+		font-size: 1.45rem;
+		margin: 2px 0 4px;
+	}
+	.group-head p {
+		margin: 0;
+		color: var(--muted);
+	}
+	.group-head strong {
+		color: var(--orange-dark);
+		font-family: var(--font-head);
+	}
+	.visually-hidden {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+</style>

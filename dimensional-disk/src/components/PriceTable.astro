@@ -1,10 +1,11 @@
 ---
-import { serviceUrl, type Service } from '../lib/services';
+// Hintataulukko askelittain. Hinnat luetaan palvelutiedostoista; askelkohtaisia yhteissummia ei näytetä.
+import { priceText, serviceUrl, type Service, type Step } from '../lib/services';
 
 interface Props {
-	services: Service[];
+	rows: { service: Service; step: Step }[];
 }
-const { services } = Astro.props;
+const { rows } = Astro.props;
 ---
 
 <div class="table-wrap">
@@ -12,6 +13,7 @@ const { services } = Astro.props;
 		<caption class="visually-hidden">Palveluiden hinnat (alv 0 %)</caption>
 		<thead>
 			<tr>
+				<th scope="col">Askel</th>
 				<th scope="col">Palvelu</th>
 				<th scope="col">Hinta <span class="vat">(alv 0 %)</span></th>
 				<th scope="col">Hinnoitteluperuste</th>
@@ -19,13 +21,14 @@ const { services } = Astro.props;
 		</thead>
 		<tbody>
 			{
-				services.map((s) => (
+				rows.map(({ service: s, step }) => (
 					<tr>
+						<td class="step">{step.data.name}</td>
 						<th scope="row">
-							<a href={serviceUrl(s)}>{s.data.title}</a>
+							<a href={serviceUrl(s)}>{s.data.price.tableLabel ?? s.data.title}</a>
 						</th>
 						<td class="price">
-							{s.data.price.tableDisplay ?? s.data.price.display}
+							{priceText(s)}
 							{s.data.price.isProposal && (
 								<span class="indicative">
 									<sup aria-hidden="true">*</sup>
@@ -107,6 +110,12 @@ const { services } = Astro.props;
 	td:last-child {
 		color: var(--muted);
 	}
+	td.step {
+		font-family: var(--font-head);
+		font-weight: 700;
+		color: var(--orange-dark);
+		white-space: nowrap;
+	}
 	.footnote {
 		margin: 16px 0 0;
 		font-size: 0.9rem;
@@ -151,6 +160,12 @@ const { services } = Astro.props;
 		tbody th {
 			white-space: normal;
 			margin-bottom: 6px;
+		}
+		td.step {
+			font-size: 0.8rem;
+			letter-spacing: 0.1em;
+			text-transform: uppercase;
+			margin-bottom: 2px;
 		}
 		td.price::after {
 			content: ' (alv 0 %)';

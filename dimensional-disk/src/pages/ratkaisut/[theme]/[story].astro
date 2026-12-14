@@ -1,0 +1,287 @@
+---
+// Tarinasivu. Uusi tarina = uusi tiedosto src/content/stories/<osoite>.md (theme-kenttä kertoo teeman).
+// Rakenne: tumma avaus → sisältölohko → askelpolku palveluineen → loppukehotus → linkki toiseen tilanteeseen.
+// Ei teknologioita eikä tuotenimiä.
+import { getEntry, render } from 'astro:content';
+import Layout from '../../../layouts/Layout.astro';
+import Header from '../../../components/Header.astro';
+import Footer from '../../../components/Footer.astro';
+import Crack from '../../../components/Crack.astro';
+import Breadcrumb from '../../../components/Breadcrumb.astro';
+import StepPath from '../../../components/StepPath.astro';
+import ClosingCta from '../../../components/ClosingCta.astro';
+import { getStories, solutionsPage, storyUrl, themeUrl, type Story } from '../../../lib/content';
+import { getStepGroups } from '../../../lib/services';
+
+export async function getStaticPaths() {
+	const stories = await getStories();
+	return stories.map((story) => {
+		// Linkki toiseen tilanteeseen: saman teeman seuraava tarina (kiertävästi).
+		const siblings = stories.filter((s) => s.data.theme.id === story.data.theme.id);
+		const other = siblings.length > 1 ? siblings[(siblings.indexOf(story) + 1) % siblings.length] : undefined;
+		return { params: { theme: story.data.theme.id, story: story.id }, props: { story, other } };
+	});
+}
+
+interface Props {
+	story: Story;
+	other?: Story;
+}
+const { story, other } = Astro.props;
+const { data } = story;
+const theme = await getEntry(data.theme);
+if (!theme) throw new Error(`Tarinan ${story.id} teemaa ${data.theme.id} ei löydy`);
+const groups = await getStepGroups(data.steps);
+const { Content } = await render(story);
+const hasBody = !!story.body?.trim();
+---
+
+<Layout title={data.seo.title} description={data.seo.description}>
+	<Header />
+
+	<main>
+		<!-- 1. Tumma avaus -->
+		<section class="story-hero surface-dark">
+			<Crack variant="white" class="hero-mark" />
+			<div class="container">
+				<Breadcrumb
+					items={[
+						{ label: 'Ratkaisut', href: solutionsPage },
+						{ label: theme.data.shortName, href: themeUrl(theme.id) },
+						{ label: data.card.title },
+					]}
+				/>
+				<span class="eyebrow eyebrow-light">{data.eyebrow}</span>
+				<h1>
+					{data.title} <span class="highlight">{data.highlight}</span>
+				</h1>
+				<ul class="highlights">
+					{
+						data.highlights.map((h) => (
+							<li>
+								{h.title && <h2 class="h-title">{h.title}</h2>}
+								<p>{h.text}</p>
+							</li>
+						))
+					}
+				</ul>
+				<p class="core-line">{data.coreLine}</p>
+			</div>
+		</section>
+
+		<!-- 2. Tarinan oma sisältölohko -->
+		<section class="section" aria-labelledby="sisalto">
+			<div class="container content-block">
+				<h2 id="sisalto">{data.content.heading}</h2>
+				{hasBody && (
+					<div class="body">
+						<Content />
+					</div>
+				)}
+				{
+					data.content.table && (
+						<div class="table-wrap">
+							<table class="compare">
+								<thead>
+									<tr>
+										<th scope="col">{data.content.table.headers[0]}</th>
+										<th scope="col">{data.content.table.headers[1]}</th>
+									</tr>
+								</thead>
+								<tbody>
+									{data.content.table.rows.map(([a, b]) => (
+										<tr>
+											<th scope="row">{a}</th>
+											<td>{b}</td>
+										</tr>
+									))}
+								</tbody>
+							</table>
+						</div>
+					)
+				}
+			</div>
+		</section>
+
+		<!-- 3. Vaalea askelpolku palveluineen ja hintoineen -->
+		<section class="section section-alt" aria-labelledby="askeleet">
+			<div class="container">
+				<h2 id="askeleet">{data.pathHeading}</h2>
+				<StepPath groups={groups} />
+			</div>
+		</section>
+
+		<!-- 4. Loppukehotus ja 5. linkki toiseen tilanteeseen -->
+		<section class="section cta-section">
+			<div class="container">
+				<ClosingCta text={data.cta.text} button={data.cta.button} />
+				{
+					other && (
+						<p class="other">
+							<a href={storyUrl(other)}>
+								{data.otherLinkText} <span aria-hidden="true">→</span>
+							</a>
+						</p>
+					)
+				}
+			</div>
+		</section>
+	</main>
+
+	<Footer />
+</Layout>
+
+<style>
+	.story-hero {
+		padding: 56px 0 80px;
+	}
+	.eyebrow-light {
+		color: var(--on-dark-accent);
+	}
+	h1 {
+		color: var(--white);
+		font-size: clamp(2.1rem, 5vw, 3.4rem);
+		font-weight: 800;
+		letter-spacing: -0.02em;
+		max-width: 900px;
+		margin-bottom: 36px;
+	}
+	.highlight {
+		display: block;
+		color: var(--on-dark-accent);
+	}
+	.highlights {
+		list-style: none;
+		padding: 0;
+		margin: 0 0 36px;
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 20px;
+	}
+	.highlights li {
+		background: rgba(255, 255, 255, 0.06);
+		border: 1px solid rgba(255, 255, 255, 0.16);
+		border-top: 4px solid var(--orange);
+		border-radius: var(--radius);
+		padding: 24px;
+	}
+	.h-title {
+		color: var(--white);
+		font-size: 1.15rem;
+		font-weight: 700;
+		margin-bottom: 8px;
+	}
+	.highlights p {
+		margin: 0;
+		color: var(--on-dark);
+		font-size: 1.02rem;
+	}
+	.core-line {
+		margin: 0;
+		max-width: 820px;
+		font-family: var(--font-head);
+		font-weight: 600;
+		font-size: clamp(1.05rem, 1.8vw, 1.25rem);
+		color: var(--white);
+		border-left: 4px solid var(--orange);
+		padding-left: 18px;
+	}
+	.section-alt {
+		background: var(--surface-2);
+	}
+	h2 {
+		margin-bottom: 28px;
+	}
+	.body :global(p) {
+		font-size: 1.15rem;
+		max-width: 760px;
+	}
+	.table-wrap {
+		background: var(--white);
+		border-radius: var(--radius);
+		box-shadow: var(--shadow);
+		border-top: 5px solid var(--orange);
+		overflow-x: auto;
+	}
+	.compare {
+		width: 100%;
+		border-collapse: collapse;
+	}
+	.compare th,
+	.compare td {
+		text-align: left;
+		padding: 18px 24px;
+		border-bottom: 1px solid var(--line);
+		vertical-align: top;
+		width: 50%;
+	}
+	.compare tbody tr:last-child > * {
+		border-bottom: 0;
+	}
+	.compare thead th {
+		font-family: var(--font-head);
+		font-size: 0.8rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--muted);
+		background: var(--surface-2);
+	}
+	.compare tbody th {
+		font-weight: 600;
+		color: var(--navy);
+	}
+	.compare td {
+		color: var(--orange-dark);
+		font-weight: 500;
+	}
+	.cta-section {
+		padding-top: 72px;
+	}
+	.other {
+		margin: 28px 0 0;
+		text-align: right;
+	}
+	.other a {
+		font-family: var(--font-head);
+		font-weight: 700;
+		font-size: 1.1rem;
+		color: var(--navy);
+	}
+	.other a:hover {
+		color: var(--orange-dark);
+	}
+	@media (max-width: 900px) {
+		.highlights {
+			grid-template-columns: 1fr;
+		}
+	}
+	@media (max-width: 600px) {
+		.story-hero {
+			padding: 40px 0 56px;
+		}
+		.compare th,
+		.compare td {
+			display: block;
+			width: auto;
+			padding: 4px 20px;
+			border: 0;
+		}
+		.compare thead {
+			display: none;
+		}
+		.compare tbody tr {
+			display: block;
+			padding: 14px 0;
+			border-bottom: 1px solid var(--line);
+		}
+		.compare tbody tr:last-child {
+			border-bottom: 0;
+		}
+		.compare td::before {
+			content: '→ ';
+		}
+		.other {
+			text-align: left;
+		}
+	}
+</style>

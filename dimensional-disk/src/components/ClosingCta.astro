@@ -1,0 +1,48 @@
+---
+// Loppukehotus teema- ja tarinasivuille. Painike vie aina yhteydenottolomakkeelle.
+import { contactPage } from '../lib/services';
+
+interface Props {
+	text: string;
+	button: string;
+}
+const { text, button } = Astro.props;
+---
+
+<aside class="closing-cta" aria-label="Yhteydenotto">
+	<p>{text}</p>
+	<a href={contactPage} class="btn btn-light">{button} <span aria-hidden="true">→</span></a>
+</aside>
+
+<style>
+	.closing-cta {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 32px;
+		background: linear-gradient(120deg, var(--navy), var(--navy-2) 60%, var(--blue));
+		color: var(--on-dark);
+		border-radius: var(--radius);
+		padding: 40px;
+		box-shadow: var(--shadow);
+	}
+	p {
+		margin: 0;
+		max-width: 680px;
+		font-family: var(--font-head);
+		font-weight: 700;
+		font-size: clamp(1.15rem, 2vw, 1.4rem);
+		line-height: 1.4;
+		color: var(--white);
+	}
+	.btn {
+		flex: none;
+	}
+	@media (max-width: 900px) {
+		.closing-cta {
+			flex-direction: column;
+			align-items: flex-start;
+			padding: 28px;
+		}
+	}
+</style>

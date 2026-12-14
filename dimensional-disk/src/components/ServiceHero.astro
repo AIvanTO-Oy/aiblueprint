@@ -6,8 +6,10 @@ interface Props {
 	title: string;
 	subtitle: string;
 	badge?: string;
+	/** Askelmerkki, esim. "Askel 2/4: Sovi" */
+	stepLabel?: string;
 }
-const { slug, title, subtitle, badge } = Astro.props;
+const { slug, title, subtitle, badge, stepLabel } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
@@ -17,6 +19,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 			<a href={`${base}/palvelut/`} class="back">← Kaikki palvelut</a>
 			<div class="tags">
 				<span class="eyebrow eyebrow-light">Palvelu</span>
+				{stepLabel && <span class="step-label">{stepLabel}</span>}
 				{badge && <span class="badge">{badge}</span>}
 			</div>
 			<h1>{title}</h1>
@@ -74,6 +77,16 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		padding: 4px 12px;
+		border-radius: 999px;
+	}
+	.step-label {
+		border: 1.5px solid var(--on-dark-accent);
+		color: var(--on-dark);
+		font-family: var(--font-head);
+		font-weight: 700;
+		font-size: 0.78rem;
+		letter-spacing: 0.04em;
+		padding: 3px 12px;
 		border-radius: 999px;
 	}
 	h1 {

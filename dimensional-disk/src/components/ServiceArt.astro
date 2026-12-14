@@ -16,6 +16,7 @@ const labels: Record<string, string> = {
 	'digitaalinen-tyokaveri': 'TYÖKAVERI',
 	'alykkaat-prosessit': 'PROSESSI',
 	'ai-osaamispassi': 'AI-OSAAMISPASSI',
+	seuraa: 'SEURAA · 3 KK',
 };
 
 const rock = facets(300, 260, 6, 5, rockShades, slug.length * 31 + 3);
@@ -185,6 +186,30 @@ const stars = Array.from({ length: 12 }, (_, k) => {
 				<circle cx="262" cy="238" r="26" fill="#c8764b" />
 				<circle cx="262" cy="238" r="19" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="3 3" />
 				<path d="M252 238 l7 7 l12 -13" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+			</g>
+		)
+	}
+	{
+		slug === 'seuraa' && (
+			<g>
+				<line x1="54" y1="214" x2="306" y2="214" stroke="#dde2e9" stroke-width="2" />
+				<line x1="54" y1="178" x2="306" y2="178" stroke="#8aa3c2" stroke-width="2" stroke-dasharray="5 5" />
+				<path d="M64 186 L118 170 L172 150 L226 124 L290 100" fill="none" stroke="#1c3453" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+				<circle cx="118" cy="170" r="6" fill="#3a5a85" />
+				<circle cx="172" cy="150" r="6" fill="#3a5a85" />
+				<circle cx="226" cy="124" r="6" fill="#3a5a85" />
+				<circle cx="290" cy="100" r="9" fill="#c8764b" />
+				<g font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#4b5a6e">
+					<text x="104" y="232">1 kk</text>
+					<text x="158" y="232">2 kk</text>
+					<text x="212" y="232">3 kk</text>
+				</g>
+				<rect x="54" y="244" width="76" height="20" rx="10" fill="#1c3453" />
+				<rect x="140" y="244" width="76" height="20" rx="10" fill="#e3e8ef" />
+				<rect x="226" y="244" width="76" height="20" rx="10" fill="#c8764b" />
+				<path d="M82 254 l5 5 l9 -10" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+				<path d="M170 254 h16" stroke="#3a5a85" stroke-width="2.6" stroke-linecap="round" />
+				<path d="M257 249 l10 10 M267 249 l-10 10" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" />
 			</g>
 		)
 	}

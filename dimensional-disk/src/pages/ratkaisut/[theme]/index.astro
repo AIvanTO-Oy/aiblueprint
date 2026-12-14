@@ -1,0 +1,278 @@
+---
+// Teemasivu. Uusi teema = uusi tiedosto src/content/themes/<osoite>.md.
+// Ei teknologioita eikä tuotenimiä (palvelusivuilla saavat näkyä).
+import Layout from '../../../layouts/Layout.astro';
+import Header from '../../../components/Header.astro';
+import Footer from '../../../components/Footer.astro';
+import Crack from '../../../components/Crack.astro';
+import Breadcrumb from '../../../components/Breadcrumb.astro';
+import SituationCards from '../../../components/SituationCards.astro';
+import StepPath from '../../../components/StepPath.astro';
+import Faq from '../../../components/Faq.astro';
+import ClosingCta from '../../../components/ClosingCta.astro';
+import { getStoriesByTheme, getThemes, solutionsPage, type Theme } from '../../../lib/content';
+import { getStepGroups } from '../../../lib/services';
+
+export async function getStaticPaths() {
+	const themes = await getThemes();
+	return themes.map((theme) => ({ params: { theme: theme.id }, props: { theme } }));
+}
+
+interface Props {
+	theme: Theme;
+}
+const { theme } = Astro.props;
+const { data } = theme;
+const [stories, groups] = await Promise.all([getStoriesByTheme(theme), getStepGroups()]);
+---
+
+<Layout title={data.seo.title} description={data.seo.description}>
+	<Header />
+
+	<main>
+		<section class="page-hero surface-dark">
+			<Crack variant="white" class="hero-mark" />
+			<div class="container">
+				<Breadcrumb items={[{ label: 'Ratkaisut', href: solutionsPage }, { label: data.shortName }]} />
+				<span class="eyebrow eyebrow-light">Teema</span>
+				<h1>{data.name}</h1>
+				<p class="lead-light">{data.lead}</p>
+				{data.coreLine && <p class="core-line">{data.coreLine}</p>}
+			</div>
+		</section>
+
+		{
+			stories.length > 0 && (
+				<section class="section situations-section" aria-labelledby="tilanne">
+					<div class="container">
+						<h2 id="tilanne">Missä tilanteessa olette?</h2>
+						<SituationCards stories={stories} />
+					</div>
+				</section>
+			)
+		}
+
+		{
+			data.workChanges && (
+				<section class="section section-alt" aria-labelledby="tyotavat">
+					<div class="container">
+						<h2 id="tyotavat">{data.workChanges.heading}</h2>
+						<div class="table-wrap">
+							<table class="compare">
+								<thead>
+									<tr>
+										<th scope="col">Näkökulma</th>
+										<th scope="col">Nyt</th>
+										<th scope="col">Jatkossa</th>
+									</tr>
+								</thead>
+								<tbody>
+									{data.workChanges.rows.map((r) => (
+										<tr>
+											<th scope="row">{r.aspect}</th>
+											<td data-label="Nyt">{r.now}</td>
+											<td data-label="Jatkossa" class="future">
+												{r.future}
+											</td>
+										</tr>
+									))}
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</section>
+			)
+		}
+
+		{
+			data.roleChanges && (
+				<section class="section" aria-labelledby="rooli">
+					<div class="container">
+						<h2 id="rooli">{data.roleChanges.heading}</h2>
+						<ul class="roles">
+							{data.roleChanges.items.map((r) => (
+								<li>
+									<h3>{r.title}</h3>
+									<p>{r.text}</p>
+								</li>
+							))}
+						</ul>
+					</div>
+				</section>
+			)
+		}
+
+		<section class="section section-alt" aria-labelledby="askeleet">
+			<div class="container">
+				<h2 id="askeleet">Miten etenemme</h2>
+				<StepPath groups={groups} />
+			</div>
+		</section>
+
+		{
+			data.faq && data.faq.length > 0 && (
+				<section class="section" aria-labelledby="ukk">
+					<div class="container">
+						<h2 id="ukk">Usein kysyttyä</h2>
+						<Faq items={data.faq} />
+					</div>
+				</section>
+			)
+		}
+
+		<section class="section cta-section">
+			<div class="container">
+				<ClosingCta text={data.cta.text} button={data.cta.button} />
+			</div>
+		</section>
+	</main>
+
+	<Footer />
+</Layout>
+
+<style>
+	.page-hero {
+		padding: 56px 0 72px;
+	}
+	.page-hero h1 {
+		color: var(--white);
+		font-size: clamp(2rem, 4.5vw, 3rem);
+		font-weight: 800;
+	}
+	.eyebrow-light {
+		color: var(--on-dark-accent);
+	}
+	.lead-light {
+		font-size: 1.2rem;
+		max-width: 760px;
+		margin: 0;
+	}
+	.core-line {
+		margin: 20px 0 0;
+		font-family: var(--font-head);
+		font-weight: 700;
+		color: var(--on-dark-accent);
+		max-width: 760px;
+	}
+	.section-alt {
+		background: var(--surface-2);
+	}
+	h2 {
+		margin-bottom: 28px;
+	}
+	.table-wrap {
+		background: var(--white);
+		border-radius: var(--radius);
+		box-shadow: var(--shadow);
+		border-top: 5px solid var(--orange);
+		overflow-x: auto;
+	}
+	.compare {
+		width: 100%;
+		border-collapse: collapse;
+	}
+	.compare th,
+	.compare td {
+		text-align: left;
+		padding: 18px 24px;
+		border-bottom: 1px solid var(--line);
+		vertical-align: top;
+	}
+	.compare tbody tr:last-child > * {
+		border-bottom: 0;
+	}
+	.compare thead th {
+		font-family: var(--font-head);
+		font-size: 0.8rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--muted);
+		background: var(--surface-2);
+	}
+	.compare tbody th {
+		font-family: var(--font-head);
+		font-weight: 700;
+		color: var(--navy);
+	}
+	.compare td {
+		color: var(--muted);
+	}
+	.compare td.future {
+		color: var(--ink);
+		font-weight: 500;
+	}
+	.roles {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 24px;
+	}
+	.roles li {
+		background: var(--white);
+		border: 1px solid var(--line);
+		border-top: 4px solid var(--blue);
+		border-radius: var(--radius);
+		padding: 28px;
+		box-shadow: var(--shadow);
+	}
+	.roles h3 {
+		color: var(--navy);
+	}
+	.roles p {
+		margin: 0;
+		color: var(--muted);
+	}
+	/* Iso alkukirjain lauseen alkuun (sisältö on kirjoitettu jatkamaan otsikkoa) */
+	.roles p::first-letter {
+		text-transform: uppercase;
+	}
+	.cta-section {
+		padding-top: 0;
+	}
+	@media (max-width: 900px) {
+		.roles {
+			grid-template-columns: 1fr;
+		}
+	}
+	/* Mobiilissa vertailutaulukon rivit kortteina */
+	@media (max-width: 720px) {
+		.compare thead {
+			display: none;
+		}
+		.compare,
+		.compare tbody,
+		.compare tr,
+		.compare th,
+		.compare td {
+			display: block;
+		}
+		.compare tbody tr {
+			padding: 18px 20px;
+			border-bottom: 1px solid var(--line);
+		}
+		.compare tbody tr:last-child {
+			border-bottom: 0;
+		}
+		.compare th,
+		.compare td {
+			padding: 0;
+			border: 0;
+		}
+		.compare tbody th {
+			margin-bottom: 8px;
+		}
+		.compare td::before {
+			content: attr(data-label) ': ';
+			font-weight: 700;
+			color: var(--navy);
+		}
+		.compare td + td {
+			margin-top: 4px;
+		}
+		.page-hero {
+			padding: 40px 0 56px;
+		}
+	}
+</style>
