@@ -3,18 +3,18 @@ import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/Header.astro';
 import Crack from '../../components/Crack.astro';
 import Footer from '../../components/Footer.astro';
-import ServiceGrid from '../../components/ServiceGrid.astro';
-import JourneySteps from '../../components/JourneySteps.astro';
+import StepPath from '../../components/StepPath.astro';
+import StepServiceGrid from '../../components/StepServiceGrid.astro';
 import PriceTable from '../../components/PriceTable.astro';
-import { contactPage, getServices } from '../../lib/services';
+import { contactPage, getServicesInStepOrder, getStepGroups } from '../../lib/services';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const services = await getServices();
+const [groups, priceRows] = await Promise.all([getStepGroups(), getServicesInStepOrder()]);
 ---
 
 <Layout
-	title="Palvelut ja hinnat | AIvanTO Oy"
-	description="AIvanTOn palvelut AI-lähtöpisteestä tiekarttaan, tekoälyvaatimuksiin, käytännön toteutuksiin ja osaamisen kehittämiseen. Rajatut palvelut kiinteillä tai porrastetuilla hinnoilla."
+	title="Palvelut neljässä askeleessa ja hinnat | AIvanTO"
+	description="AIvanTOn palvelut neljässä askeleessa: Näe, Sovi, Ota käyttöön ja Seuraa. Jokainen palvelu on rajattu ja tuottaa konkreettisen tuloksen."
 >
 	<Header />
 
@@ -24,39 +24,40 @@ const services = await getServices();
 			<div class="container">
 				<a href={`${base}/`} class="back">← Takaisin etusivulle</a>
 				<span class="eyebrow eyebrow-light">Palvelut</span>
-				<h1>Palvelut ja hinnat</h1>
+				<h1>Palvelut neljässä askeleessa</h1>
 				<p class="lead-light">
-					AIvanTO:n palvelut muodostavat selkeän polun: AI-lähtöpisteestä tiekarttaan, vaatimusten huomioimiseen,
-					käytännön toteutuksiin ja osaamisen kehittämiseen. Jokainen palvelu on rajattu, kiinteästi tai porrastetusti
-					hinnoiteltu ja tuottaa konkreettisen lopputuloksen.
+					Jokainen palvelu on rajattu ja tuottaa konkreettisen tuloksen. Voitte aloittaa siitä askeleesta, jossa olette.
 				</p>
 			</div>
 		</section>
 
-		<section class="cards-section">
-			<div class="container">
-				<ServiceGrid services={services} />
-			</div>
-		</section>
-
-		<section id="miten-etenemme" class="section">
+		<section id="miten-etenemme" class="section path-section">
 			<div class="container">
 				<div class="section-head">
 					<h2>Miten etenemme</h2>
-					<p class="lead">Lähtöpisteestä tuloksiin, askel kerrallaan.</p>
+					<p class="lead">Neljä askelta, joista jokainen päätetään erikseen.</p>
 				</div>
-				<JourneySteps services={services} />
+				<StepPath groups={groups} />
 			</div>
 		</section>
 
-		<section id="hinnat" class="section section-alt">
+		<section class="section section-alt" aria-labelledby="palvelut-askelittain">
+			<div class="container">
+				<div class="section-head">
+					<h2 id="palvelut-askelittain">Palvelut askelittain</h2>
+				</div>
+				<StepServiceGrid groups={groups} withAnchors />
+			</div>
+		</section>
+
+		<section id="hinnat" class="section">
 			<div class="container">
 				<div class="section-head">
 					<span class="eyebrow">Hinnat</span>
 					<h2>Hintataulukko</h2>
 					<p class="lead">Kaikki hinnat alv 0 %.</p>
 				</div>
-				<PriceTable services={services} />
+				<PriceTable rows={priceRows} />
 			</div>
 		</section>
 
@@ -78,7 +79,7 @@ const services = await getServices();
 
 <style>
 	.page-hero {
-		padding: 56px 0 120px;
+		padding: 56px 0 72px;
 	}
 	.page-hero h1 {
 		color: var(--white);
@@ -104,8 +105,8 @@ const services = await getServices();
 		max-width: 760px;
 		margin: 0;
 	}
-	.cards-section {
-		margin-top: -64px;
+	.path-section {
+		padding-top: 72px;
 	}
 	.section-head {
 		margin-bottom: 44px;
@@ -146,7 +147,7 @@ const services = await getServices();
 	}
 	@media (max-width: 600px) {
 		.page-hero {
-			padding: 40px 0 96px;
+			padding: 40px 0 56px;
 		}
 		.cta-section {
 			padding: 64px 0;

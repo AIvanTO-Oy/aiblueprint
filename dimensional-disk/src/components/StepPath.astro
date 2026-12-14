@@ -1,0 +1,168 @@
+---
+// Askelpolku: neljä askelta palveluineen ja hintoineen. Korvaa vanhan kuuden vaiheen polun.
+// Palveluista näytetään vain nimi ja hinta (ei kuvaustekstiä), jotta teema- ja tarinasivuille
+// ei tule tuotenimiä. Viimeinen askel (Seuraa) korostetaan.
+import { priceText, serviceUrl, type StepGroup } from '../lib/services';
+
+interface Props {
+	groups: StepGroup[];
+}
+const { groups } = Astro.props;
+const hasProposal = groups.some((g) => g.services.some((s) => s.data.price.isProposal));
+---
+
+<ol class="step-path">
+	{
+		groups.map((g, i) => (
+			<li class:list={['step-card', { highlighted: i === groups.length - 1 }]}>
+				<div class="step-head">
+					<span class="step-num" aria-hidden="true">
+						{g.step.data.number}
+					</span>
+					<h3>
+						<span class="visually-hidden">Askel {g.step.data.number}: </span>
+						{g.step.data.name}
+					</h3>
+				</div>
+				<p class="question">{g.question}</p>
+				<p class="benefit">{g.benefit}</p>
+				<ul class="services" aria-label={`Askeleen ${g.step.data.name} palvelut`}>
+					{g.services.map((s) => (
+						<li>
+							<a href={serviceUrl(s)}>{s.data.title}</a>
+							<span class="price">
+								{priceText(s)}
+								{s.data.price.isProposal && (
+									<span class="indicative">
+										<sup aria-hidden="true">*</sup>
+										<span class="visually-hidden">suuntaa antava hinta</span>
+									</span>
+								)}
+							</span>
+						</li>
+					))}
+				</ul>
+			</li>
+		))
+	}
+</ol>
+<p class="note">Hinnat alv 0 %.{hasProposal && ' * Suuntaa antava hinta.'}</p>
+
+<style>
+	.step-path {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 20px;
+	}
+	.step-card {
+		display: flex;
+		flex-direction: column;
+		background: var(--white);
+		border: 1px solid var(--line);
+		border-top: 4px solid var(--blue);
+		border-radius: var(--radius);
+		padding: 26px 22px 22px;
+		box-shadow: var(--shadow);
+		min-width: 0;
+	}
+	.step-card.highlighted {
+		border: 2px solid var(--orange);
+		border-top-width: 4px;
+		background: linear-gradient(180deg, var(--orange-soft), var(--white) 55%);
+	}
+	.step-head {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin-bottom: 14px;
+	}
+	.step-num {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 42px;
+		height: 42px;
+		border-radius: 50%;
+		background: var(--navy);
+		color: var(--white);
+		font-family: var(--font-head);
+		font-weight: 800;
+		font-size: 1.1rem;
+	}
+	.highlighted .step-num {
+		background: var(--orange-dark);
+	}
+	h3 {
+		font-size: 1.2rem;
+		margin: 0;
+	}
+	.question {
+		font-family: var(--font-head);
+		font-weight: 700;
+		color: var(--orange-dark);
+		margin-bottom: 8px;
+	}
+	.benefit {
+		color: var(--muted);
+		font-size: 0.95rem;
+		flex: 1;
+	}
+	.services {
+		list-style: none;
+		padding: 14px 0 0;
+		margin: 0;
+		border-top: 1px solid var(--line);
+		display: grid;
+		gap: 12px;
+	}
+	.services li {
+		display: grid;
+		gap: 2px;
+	}
+	.services a {
+		font-family: var(--font-head);
+		font-weight: 700;
+		color: var(--navy);
+		text-decoration: none;
+		border-bottom: 2px solid var(--blue-soft);
+		justify-self: start;
+	}
+	.services a:hover {
+		border-bottom-color: var(--orange);
+	}
+	.price {
+		font-size: 0.88rem;
+		color: var(--muted);
+	}
+	.indicative sup {
+		color: var(--orange-dark);
+		font-weight: 800;
+		margin-left: 2px;
+	}
+	.note {
+		margin: 16px 0 0;
+		font-size: 0.88rem;
+		color: var(--muted);
+	}
+	.visually-hidden {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+	@media (max-width: 1024px) {
+		.step-path {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	@media (max-width: 640px) {
+		.step-path {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

@@ -1,6 +1,15 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 
 export type Service = CollectionEntry<'services'>;
+export type Step = CollectionEntry<'steps'>;
+
+/** Askel palveluineen. Kysymys ja hyöty voivat olla tarinakohtaisia. */
+export interface StepGroup {
+	step: Step;
+	question: string;
+	benefit: string;
+	services: Service[];
+}
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -12,8 +21,66 @@ export async function getServices(): Promise<Service[]> {
 	return services.sort((a, b) => a.data.order - b.data.order);
 }
 
+/** Askeleet numerojärjestyksessä. */
+export async function getSteps(): Promise<Step[]> {
+	const steps = await getCollection('steps');
+	return steps.sort((a, b) => a.data.number - b.data.number);
+}
+
+/**
+ * Palvelut ryhmiteltynä askelittain. `overrides` korvaa askeleen yleisen kysymyksen ja hyödyn
+ * (tarinasivut). Askel, jolla ei ole palveluja, jätetään pois (tyhjä kohta ei näy).
+ */
+export async function getStepGroups(
+	overrides?: { step: { id: string }; question: string; benefit: string }[],
+): Promise<StepGroup[]> {
+	const [steps, services] = await Promise.all([getSteps(), getServices()]);
+	return steps
+		.map((step) => {
+			const o = overrides?.find((x) => x.step.id === step.id);
+			return {
+				step,
+				question: o?.question ?? step.data.question,
+				benefit: o?.benefit ?? step.data.benefit,
+				services: services.filter((s) => s.data.step.id === step.id),
+			};
+		})
+		.filter((g) => g.services.length > 0);
+}
+
+/** Palvelut askeljärjestyksessä (askel → order), esim. hintataulukkoa varten. */
+export async function getServicesInStepOrder(): Promise<{ service: Service; step: Step }[]> {
+	const groups = await getStepGroups();
+	return groups.flatMap((g) => g.services.map((service) => ({ service, step: g.step })));
+}
+
+/** Alin hinta kaikista palveluista (etusivun "alk. … €"). Luetaan palvelujen price.from-kentästä. */
+export async function getLowestPrice(): Promise<number> {
+	const services = await getServices();
+	return Math.min(...services.map((s) => s.data.price.from));
+}
+
+/** Euromäärä suomalaisittain: 1800 → "1 800 €". */
+export function formatEur(value: number): string {
+	return `${value.toLocaleString('fi-FI').replace(/\s/g, ' ')} €`;
+}
+
 export function serviceUrl(service: Service): string {
 	return `${base}/palvelut/${service.data.slug}/`;
+}
+
+/** Ankkuri askeleen palveluryhmään palvelut-sivulla. */
+export function stepAnchor(step: Step): string {
+	return `askel-${step.id}`;
+}
+
+export function stepUrl(step: Step): string {
+	return `${base}/palvelut/#${stepAnchor(step)}`;
+}
+
+/** Hintateksti listauksiin (hintataulukko, askelpolut). */
+export function priceText(service: Service): string {
+	return service.data.price.tableDisplay ?? service.data.price.display;
 }
 
 /** Näytetään hinnan yhteydessä, kun `price.isProposal` on true. */
@@ -31,4 +98,5 @@ export const serviceIcons: Record<string, string> = {
 	'alykkaat-prosessit':
 		'M4 5h5v5H4zM15 14h5v5h-5zM9 7.5h4a2 2 0 0 1 2 2v4.5M17.5 10V4M15 6.5l2.5-2.5 2.5 2.5',
 	'ai-osaamispassi': 'M2 9l10-5 10 5-10 5zM6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5M22 9v6',
+	seuraa: 'M4 20h16M7 17v-4M12 17V9M17 17v-6M5 9l4-4 4 3 6-5',
 };

@@ -4,42 +4,47 @@ import Crack from '../components/Crack.astro';
 import HeroVisual from '../components/HeroVisual.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import ServiceGrid from '../components/ServiceGrid.astro';
-import JourneySteps from '../components/JourneySteps.astro';
-import { contactPage, getServices, serviceUrl } from '../lib/services';
+import SituationCards from '../components/SituationCards.astro';
+import StepPath from '../components/StepPath.astro';
+import StepServiceGrid from '../components/StepServiceGrid.astro';
+import { contactPage, formatEur, getLowestPrice, getServices, getStepGroups, getSteps } from '../lib/services';
+import { getStories } from '../lib/content';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const services = await getServices();
-const entryService = services.find((s) => s.data.slug === 'ai-lahtopiste') ?? services[0];
+// Tunnusluvut ja kortit lasketaan sisällöstä: ei kovakoodattuja määriä tai hintoja.
+const [services, steps, groups, stories, lowestPrice] = await Promise.all([
+	getServices(),
+	getSteps(),
+	getStepGroups(),
+	getStories(),
+	getLowestPrice(),
+]);
 ---
 
 <Layout
 	title="AIvanTO Oy | Tekoäly osaksi yrityksenne arkea"
-	description="AIvanTOn palvelut AI-lähtöpisteestä tiekarttaan, tekoälyvaatimuksiin, käytännön toteutuksiin ja osaamisen kehittämiseen. Rajatut palvelut kiinteillä tai porrastetuilla hinnoilla."
+	description="Tekoäly osaksi yrityksenne arkea neljällä askeleella: Näe, Sovi, Ota käyttöön ja Seuraa. Aloitamme tilanteestanne, ja jokainen askel päätetään erikseen."
 >
 	<Header />
 
 	<main id="top">
-		<!-- HERO -->
+		<!-- 1. AVAUS -->
 		<section class="hero">
 			<div class="container hero-grid">
 				<div class="hero-copy">
 					<span class="eyebrow">AIvanTO Oy</span>
 					<h1>Tekoäly osaksi <span>yrityksenne arkea</span></h1>
-					<p class="hero-sub">Rajatut palvelut, selkeät hinnat ja konkreettiset lopputulokset.</p>
 					<p class="lead">
-						Suunnittelemme ja toteutamme ratkaisuja, jotka säästävät aikaa, tukevat päätöksentekoa ja vauhdittavat
-						kasvua. Palvelumme muodostavat selkeän polun AI-lähtöpisteestä tiekarttaan, vaatimusten
-						huomioimiseen, käytännön toteutuksiin ja osaamisen kehittämiseen.
+						Aloitamme teidän tilanteestanne. Etenemme neljällä askeleella, joista jokainen päätetään erikseen.
 					</p>
 					<div class="hero-actions">
-						<a href="#palvelut" class="btn btn-primary">Tutustu palveluihin <span aria-hidden="true">→</span></a>
-						<a href={serviceUrl(entryService)} class="btn btn-secondary">Aloita AI-lähtöpisteestä</a>
+						<a href="#tilanne" class="btn btn-primary">Valitkaa tilanteenne <span aria-hidden="true">→</span></a>
+						<a href={`${base}/palvelut/#hinnat`} class="btn btn-secondary">Katso hinnat</a>
 					</div>
 					<ul class="hero-facts">
 						<li><strong>{services.length}</strong><span>palvelua</span></li>
-						<li><strong>alkaen 400 €</strong><span>alv 0 %</span></li>
-						<li><strong>Kiinteä tai porrastettu</strong><span>hinnoittelu</span></li>
+						<li><strong>alk. {formatEur(lowestPrice)}</strong><span>alv 0 %</span></li>
+						<li><strong>{steps.length}</strong><span>askelta</span></li>
 					</ul>
 				</div>
 				<div class="hero-art">
@@ -49,32 +54,46 @@ const entryService = services.find((s) => s.data.slug === 'ai-lahtopiste') ?? se
 			<Crack class="hero-crack" />
 		</section>
 
-		<!-- PALVELUT -->
-		<section id="palvelut" class="section section-alt">
+		<!-- 2. MISSÄ TILANTEESSA OLETTE? -->
+		{
+			stories.length > 0 && (
+				<section id="tilanne" class="section situations-section">
+					<div class="container">
+						<div class="section-head">
+							<span class="eyebrow">Ratkaisut</span>
+							<h2>Missä tilanteessa olette?</h2>
+						</div>
+						<SituationCards stories={stories} />
+					</div>
+				</section>
+			)
+		}
+
+		<!-- 3. MITEN ETENEMME -->
+		<section id="miten-etenemme" class="section section-alt">
+			<div class="container">
+				<div class="section-head">
+					<h2>Miten etenemme</h2>
+					<p class="lead">Neljä askelta, joista jokainen päätetään erikseen.</p>
+				</div>
+				<StepPath groups={groups} />
+			</div>
+		</section>
+
+		<!-- 4. TUOTTEET JA PALVELUT -->
+		<section id="palvelut" class="section">
 			<div class="container">
 				<div class="section-head">
 					<span class="eyebrow">Palvelut</span>
 					<h2>Tuotteet ja palvelut</h2>
 					<p class="lead">
-						Jokainen palvelu on rajattu, kiinteästi tai porrastetusti hinnoiteltu ja tuottaa konkreettisen
-						lopputuloksen. Kaikki hinnat alv 0 %.
+						Jokainen palvelu on rajattu ja tuottaa konkreettisen lopputuloksen. Kaikki hinnat alv 0 %.
 					</p>
 				</div>
-				<ServiceGrid services={services} />
+				<StepServiceGrid groups={groups} />
 				<p class="more-link">
 					<a href={`${base}/palvelut/#hinnat`} class="btn btn-secondary">Katso hintataulukko</a>
 				</p>
-			</div>
-		</section>
-
-		<!-- MITEN ETENEMME -->
-		<section id="miten-etenemme" class="section">
-			<div class="container">
-				<div class="section-head">
-					<h2>Miten etenemme</h2>
-					<p class="lead">Lähtöpisteestä tuloksiin, askel kerrallaan.</p>
-				</div>
-				<JourneySteps services={services} />
 			</div>
 		</section>
 
@@ -142,13 +161,6 @@ const entryService = services.find((s) => s.data.slug === 'ai-lahtopiste') ?? se
 	}
 	.hero h1 span {
 		color: var(--blue);
-	}
-	.hero-sub {
-		font-family: var(--font-head);
-		font-weight: 700;
-		font-size: clamp(1.15rem, 2vw, 1.4rem);
-		color: var(--orange-dark);
-		margin-bottom: 16px;
 	}
 	.hero-actions {
 		display: flex;

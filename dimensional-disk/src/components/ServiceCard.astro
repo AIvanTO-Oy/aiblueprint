@@ -3,8 +3,11 @@ import { serviceIcons, serviceUrl, type Service } from '../lib/services';
 
 interface Props {
 	service: Service;
+	/** Otsikon taso sivun rakenteen mukaan (askelryhmän alla h4). */
+	headingLevel?: 'h3' | 'h4';
 }
-const { service } = Astro.props;
+const { service, headingLevel = 'h3' } = Astro.props;
+const Heading = headingLevel;
 const { slug, title, subtitle, summary, badge, price } = service.data;
 ---
 
@@ -15,7 +18,7 @@ const { slug, title, subtitle, summary, badge, price } = service.data;
 			<path d={serviceIcons[slug]} />
 		</svg>
 	</span>
-	<h3><a href={serviceUrl(service)}>{title}</a></h3>
+	<Heading class="card-title"><a href={serviceUrl(service)}>{title}</a></Heading>
 	<p class="subtitle">{subtitle}</p>
 	<p class="summary">{summary}</p>
 	<div class="card-foot">
@@ -80,22 +83,26 @@ const { slug, title, subtitle, summary, badge, price } = service.data;
 		background: var(--orange-soft);
 		color: var(--orange-dark);
 	}
-	h3 {
+	.card-title {
+		font-family: var(--font-head);
+		font-weight: 700;
+		color: var(--navy);
+		line-height: 1.2;
 		font-size: 1.3rem;
-		margin-bottom: 4px;
+		margin: 0 0 4px;
 	}
 	/* Koko kortti on klikattava otsikkolinkin kautta */
-	h3 a {
+	.card-title a {
 		color: inherit;
 		text-decoration: none;
 	}
-	h3 a::after {
+	.card-title a::after {
 		content: '';
 		position: absolute;
 		inset: 0;
 		border-radius: var(--radius);
 	}
-	h3 a:focus-visible {
+	.card-title a:focus-visible {
 		outline: none;
 	}
 	.subtitle {

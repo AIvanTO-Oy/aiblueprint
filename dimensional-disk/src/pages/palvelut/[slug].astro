@@ -9,31 +9,41 @@ import BenefitList from '../../components/BenefitList.astro';
 import HowItWorks from '../../components/HowItWorks.astro';
 import PriceBox from '../../components/PriceBox.astro';
 import CtaBlock from '../../components/CtaBlock.astro';
-import { getServices, serviceUrl, type Service } from '../../lib/services';
+import ServiceDetails from '../../components/ServiceDetails.astro';
+import SituationCards from '../../components/SituationCards.astro';
+import { getServices, getSteps, stepUrl, type Service, type Step } from '../../lib/services';
+import { getStories } from '../../lib/content';
 
 export async function getStaticPaths() {
-	const services = await getServices();
-	return services.map((service, i) => ({
-		params: { slug: service.data.slug },
-		props: { service, prev: services[i - 1], next: services[i + 1] },
-	}));
+	const [services, steps] = await Promise.all([getServices(), getSteps()]);
+	return services.map((service) => {
+		const i = steps.findIndex((s) => s.id === service.data.step.id);
+		return {
+			params: { slug: service.data.slug },
+			props: { service, step: steps[i], nextStep: steps[i + 1], stepCount: steps.length },
+		};
+	});
 }
 
 interface Props {
 	service: Service;
-	prev?: Service;
-	next?: Service;
+	step: Step;
+	nextStep?: Step;
+	stepCount: number;
 }
-const { service, prev, next } = Astro.props;
+const { service, step, nextStep, stepCount } = Astro.props;
 const { data } = service;
 const { Content } = await render(service);
+// Tarinalinkit muodostuvat tarinakokoelmasta: näkyvät vasta, kun tarinoita on julkaistu.
+const stories = await getStories();
+const stepLabel = `Askel ${step.data.number}/${stepCount}: ${step.data.name}`;
 ---
 
 <Layout title={data.seo.title} description={data.seo.description}>
 	<Header />
 
 	<main>
-		<ServiceHero slug={data.slug} title={data.title} subtitle={data.subtitle} badge={data.badge} />
+		<ServiceHero slug={data.slug} title={data.title} subtitle={data.subtitle} badge={data.badge} stepLabel={stepLabel} />
 		<Crack variant="black" class="hero-crack" />
 
 		<section class="section intro-section">
@@ -45,6 +55,8 @@ const { Content } = await render(service);
 				<BenefitList benefits={data.benefits} />
 			</div>
 		</section>
+
+		<ServiceDetails service={service} />
 
 		<section class="section section-alt">
 			<div class="container">
@@ -58,28 +70,31 @@ const { Content } = await render(service);
 			</div>
 		</section>
 
-		<nav class="journey-nav" aria-label="Palvelut järjestyksessä">
-			<div class="container journey-inner">
-				{
-					prev ? (
-						<a href={serviceUrl(prev)} class="journey-link">
-							<span class="dir">← Edellinen palvelu</span>
-							<span class="name">{prev.data.title}</span>
+		{
+			stories.length > 0 && (
+				<section class="section stories-section" aria-labelledby="tilanteet">
+					<div class="container">
+						<h2 id="tilanteet">Tunnistatteko tilanteenne?</h2>
+						<SituationCards stories={stories} />
+					</div>
+				</section>
+			)
+		}
+
+		{
+			nextStep && (
+				<nav class="journey-nav" aria-label="Seuraava askel">
+					<div class="container journey-inner">
+						<a href={stepUrl(nextStep)} class="journey-link next">
+							<span class="dir">Seuraava askel →</span>
+							<span class="name">
+								{nextStep.data.number}. {nextStep.data.name}: {nextStep.data.question}
+							</span>
 						</a>
-					) : (
-						<span />
-					)
-				}
-				{
-					next && (
-						<a href={serviceUrl(next)} class="journey-link next">
-							<span class="dir">Seuraava palvelu →</span>
-							<span class="name">{next.data.title}</span>
-						</a>
-					)
-				}
-			</div>
-		</nav>
+					</div>
+				</nav>
+			)
+		}
 	</main>
 
 	<Footer />
@@ -120,6 +135,10 @@ const { Content } = await render(service);
 	}
 	.cta-wrap {
 		margin-top: 32px;
+	}
+	.stories-section h2 {
+		font-size: 1.6rem;
+		margin-bottom: 24px;
 	}
 	.journey-nav {
 		border-top: 1px solid var(--line);
