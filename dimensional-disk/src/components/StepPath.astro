@@ -8,7 +8,7 @@ interface Props {
 	groups: StepGroup[];
 }
 const { groups } = Astro.props;
-const hasProposal = groups.some((g) => g.services.some((s) => s.data.price.isProposal));
+const hasProposal = groups.some((g) => g.services.some((s) => s.data.price?.isProposal));
 ---
 
 <ol class="step-path">
@@ -32,7 +32,7 @@ const hasProposal = groups.some((g) => g.services.some((s) => s.data.price.isPro
 							<a href={serviceUrl(s)}>{s.data.title}</a>
 							<span class="price">
 								{priceText(s)}
-								{s.data.price.isProposal && (
+								{s.data.price?.isProposal && (
 									<span class="indicative">
 										<sup aria-hidden="true">*</sup>
 										<span class="visually-hidden">suuntaa antava hinta</span>

@@ -8,16 +8,17 @@ import SituationCards from '../components/SituationCards.astro';
 import StepPath from '../components/StepPath.astro';
 import StepServiceGrid from '../components/StepServiceGrid.astro';
 import { contactPage, formatEur, getLowestPrice, getServices, getStepGroups, getSteps } from '../lib/services';
-import { getStories } from '../lib/content';
+import { getPrograms, getStories } from '../lib/content';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 // Tunnusluvut ja kortit lasketaan sisällöstä: ei kovakoodattuja määriä tai hintoja.
-const [services, steps, groups, stories, lowestPrice] = await Promise.all([
+const [services, steps, groups, stories, lowestPrice, programs] = await Promise.all([
 	getServices(),
 	getSteps(),
 	getStepGroups(),
 	getStories(),
 	getLowestPrice(),
+	getPrograms(),
 ]);
 ---
 
@@ -56,14 +57,14 @@ const [services, steps, groups, stories, lowestPrice] = await Promise.all([
 
 		<!-- 2. MISSÄ TILANTEESSA OLETTE? -->
 		{
-			stories.length > 0 && (
+			stories.length + programs.length > 0 && (
 				<section id="tilanne" class="section situations-section">
 					<div class="container">
 						<div class="section-head">
 							<span class="eyebrow">Ratkaisut</span>
 							<h2>Missä tilanteessa olette?</h2>
 						</div>
-						<SituationCards stories={stories} />
+						<SituationCards stories={stories} programs={programs} />
 					</div>
 				</section>
 			)

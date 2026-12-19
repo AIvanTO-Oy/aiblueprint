@@ -6,10 +6,11 @@ import Footer from '../../components/Footer.astro';
 import StepPath from '../../components/StepPath.astro';
 import StepServiceGrid from '../../components/StepServiceGrid.astro';
 import PriceTable from '../../components/PriceTable.astro';
-import { contactPage, getServicesInStepOrder, getStepGroups } from '../../lib/services';
+import { contactPage, getPricedServicesInStepOrder, getStepGroups } from '../../lib/services';
+import { getPrograms, programUrl } from '../../lib/content';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const [groups, priceRows] = await Promise.all([getStepGroups(), getServicesInStepOrder()]);
+const [groups, priceRows, programs] = await Promise.all([getStepGroups(), getPricedServicesInStepOrder(), getPrograms()]);
 ---
 
 <Layout
@@ -49,6 +50,32 @@ const [groups, priceRows] = await Promise.all([getStepGroups(), getServicesInSte
 				<StepServiceGrid groups={groups} withAnchors />
 			</div>
 		</section>
+
+		{
+			programs.length > 0 && (
+				<section class="section programs-section" aria-labelledby="kokonaispalvelut">
+					<div class="container">
+						<div class="section-head">
+							<span class="eyebrow">Kokonaispalvelu</span>
+							<h2 id="kokonaispalvelut">Kaikki neljä askelta yhtenä kokonaisuutena</h2>
+						</div>
+						<ul class="programs">
+							{programs.map((p) => (
+								<li class="program-card">
+									<h3>
+										<a href={programUrl(p)}>{p.data.servicesTeaser.heading}</a>
+									</h3>
+									<p>{p.data.servicesTeaser.text}</p>
+									<a href={programUrl(p)} class="btn btn-secondary">
+										{p.data.servicesTeaser.button} <span aria-hidden="true">→</span>
+									</a>
+								</li>
+							))}
+						</ul>
+					</div>
+				</section>
+			)
+		}
 
 		<section id="hinnat" class="section">
 			<div class="container">
@@ -113,6 +140,38 @@ const [groups, priceRows] = await Promise.all([getStepGroups(), getServicesInSte
 	}
 	.section-alt {
 		background: var(--surface-2);
+	}
+	.programs-section + #hinnat {
+		padding-top: 0;
+	}
+	.programs {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		gap: 24px;
+	}
+	.program-card {
+		background: var(--white);
+		border: 1px solid var(--line);
+		border-top: 4px solid var(--orange);
+		border-radius: var(--radius);
+		padding: 32px;
+		box-shadow: var(--shadow);
+	}
+	.program-card h3 {
+		font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+	}
+	.program-card h3 a {
+		color: inherit;
+		text-decoration: none;
+	}
+	.program-card h3 a:hover {
+		color: var(--orange-dark);
+	}
+	.program-card p {
+		color: var(--muted);
+		max-width: 760px;
 	}
 	.cta-section {
 		padding: 96px 0;

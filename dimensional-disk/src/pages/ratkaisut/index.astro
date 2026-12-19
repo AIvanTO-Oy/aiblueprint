@@ -1,15 +1,21 @@
 ---
-// Teemojen listaus. Muodostuu teema- ja tarinakokoelmista automaattisesti.
+// Teemojen listaus. Muodostuu teema-, tarina- ja kokonaispalvelukokoelmista automaattisesti.
+// Teemat ja kokonaispalvelut (programs) näytetään yhdessä order-kentän mukaan.
 import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import Crack from '../../components/Crack.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import ClosingCta from '../../components/ClosingCta.astro';
-import { getStoriesByTheme, getThemes, storyUrl, themeUrl } from '../../lib/content';
+import { getPrograms, getStoriesByTheme, getThemes, programUrl, storyUrl, themeUrl } from '../../lib/content';
 
 const themes = await getThemes();
 const themeStories = await Promise.all(themes.map(async (theme) => ({ theme, stories: await getStoriesByTheme(theme) })));
+const programs = await getPrograms();
+const cards = [
+	...themeStories.map((t) => ({ kind: 'theme' as const, order: t.theme.data.order, ...t })),
+	...programs.map((program) => ({ kind: 'program' as const, order: program.data.order, program })),
+].sort((a, b) => a.order - b.order);
 ---
 
 <Layout
@@ -36,18 +42,30 @@ const themeStories = await Promise.all(themes.map(async (theme) => ({ theme, sto
 			<div class="container">
 				<ul class="themes">
 					{
-						themeStories.map(({ theme, stories }) => (
+						cards.map((card) =>
+							card.kind === 'program' ? (
+								<li class="theme-card">
+									<span class="eyebrow">Kokonaispalvelu</span>
+									<h2>
+										<a href={programUrl(card.program)}>{card.program.data.name}</a>
+									</h2>
+									<p class="lead">{card.program.data.card.lead}</p>
+									<a href={programUrl(card.program)} class="btn btn-secondary">
+										{card.program.data.card.button} <span aria-hidden="true">→</span>
+									</a>
+								</li>
+							) : (
 							<li class="theme-card">
 								<span class="eyebrow">Teema</span>
 								<h2>
-									<a href={themeUrl(theme)}>{theme.data.name}</a>
+									<a href={themeUrl(card.theme)}>{card.theme.data.name}</a>
 								</h2>
-								<p class="lead">{theme.data.lead}</p>
-								{stories.length > 0 && (
+								<p class="lead">{card.theme.data.lead}</p>
+								{card.stories.length > 0 && (
 									<>
 										<h3>Tilanteet</h3>
 										<ul class="story-links">
-											{stories.map((s) => (
+											{card.stories.map((s) => (
 												<li>
 													<a href={storyUrl(s)}>{s.data.card.title}</a>
 												</li>
@@ -55,7 +73,7 @@ const themeStories = await Promise.all(themes.map(async (theme) => ({ theme, sto
 										</ul>
 									</>
 								)}
-								<a href={themeUrl(theme)} class="btn btn-secondary">
+								<a href={themeUrl(card.theme)} class="btn btn-secondary">
 									Tutustu teemaan <span aria-hidden="true">→</span>
 								</a>
 							</li>

@@ -1,5 +1,5 @@
 ---
-// Hintataulukko askelittain. Hinnat luetaan palvelutiedostoista; askelkohtaisia yhteissummia ei näytetä.
+// Hintataulukko askelittain. Rivit vain palveluista, joilla on hinta (getPricedServicesInStepOrder). Hinnat luetaan palvelutiedostoista; askelkohtaisia yhteissummia ei näytetä.
 import { priceText, serviceUrl, type Service, type Step } from '../lib/services';
 
 interface Props {
@@ -25,18 +25,18 @@ const { rows } = Astro.props;
 					<tr>
 						<td class="step">{step.data.name}</td>
 						<th scope="row">
-							<a href={serviceUrl(s)}>{s.data.price.tableLabel ?? s.data.title}</a>
+							<a href={serviceUrl(s)}>{s.data.price?.tableLabel ?? s.data.title}</a>
 						</th>
 						<td class="price">
 							{priceText(s)}
-							{s.data.price.isProposal && (
+							{s.data.price?.isProposal && (
 								<span class="indicative">
 									<sup aria-hidden="true">*</sup>
 									<span class="visually-hidden">suuntaa antava hinta</span>
 								</span>
 							)}
 						</td>
-						<td>{s.data.price.basis}</td>
+						<td>{s.data.price?.basis}</td>
 					</tr>
 				))
 			}

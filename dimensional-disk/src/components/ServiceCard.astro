@@ -1,5 +1,5 @@
 ---
-import { serviceIcons, serviceUrl, type Service } from '../lib/services';
+import { quotePriceText, serviceIcons, serviceUrl, type Service } from '../lib/services';
 
 interface Props {
 	service: Service;
@@ -22,10 +22,16 @@ const { slug, title, subtitle, summary, badge, price } = service.data;
 	<p class="subtitle">{subtitle}</p>
 	<p class="summary">{summary}</p>
 	<div class="card-foot">
-		<p class="price">
-			{price.display}
-			<span class="vat">alv 0 %{price.isProposal && ', suuntaa antava'}</span>
-		</p>
+		{
+			price ? (
+				<p class="price">
+					{price.display}
+					<span class="vat">alv 0 %{price.isProposal && ', suuntaa antava'}</span>
+				</p>
+			) : (
+				<p class="price">{quotePriceText}</p>
+			)
+		}
 		<span class="more" aria-hidden="true">Lue lisää →</span>
 	</div>
 </article>

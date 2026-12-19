@@ -1,25 +1,32 @@
 ---
 // Tilannekortit: muodostuvat tarinakokoelmasta automaattisesti (etusivu, teemasivu, palvelusivut).
-import { storyUrl, type Story } from '../lib/content';
+// Etusivulla mukana myös kokonaispalvelujen kortit (programs, situationCard).
+import { programUrl, storyUrl, type Program, type Story } from '../lib/content';
 
 interface Props {
 	stories: Story[];
+	/** Kokonaispalvelut, joilla on situationCard (etusivu). */
+	programs?: Program[];
 	/** Kortin otsikon taso sivun rakenteen mukaan. */
 	headingLevel?: 'h3' | 'h4';
 }
-const { stories, headingLevel = 'h3' } = Astro.props;
+const { stories, programs = [], headingLevel = 'h3' } = Astro.props;
+const cards = [
+	...stories.map((s) => ({ ...s.data.card, href: storyUrl(s) })),
+	...programs.flatMap((p) => (p.data.situationCard ? [{ ...p.data.situationCard, href: programUrl(p) }] : [])),
+];
 const Heading = headingLevel;
 ---
 
 {
-	stories.length > 0 && (
+	cards.length > 0 && (
 		<ul class="situations">
-			{stories.map((s) => (
+			{cards.map((c) => (
 				<li class="situation">
-					<Heading class="title">{s.data.card.title}</Heading>
-					<p>{s.data.card.text}</p>
-					<a href={storyUrl(s)} class="link">
-						{s.data.card.button} <span aria-hidden="true">→</span>
+					<Heading class="title">{c.title}</Heading>
+					<p>{c.text}</p>
+					<a href={c.href} class="link">
+						{c.button} <span aria-hidden="true">→</span>
 					</a>
 				</li>
 			))}

@@ -1,8 +1,9 @@
 ---
-import { indicativePriceNote, type Service } from '../lib/services';
+import { indicativePriceNote, quotePriceText, type Service } from '../lib/services';
 
 interface Props {
-	price: Service['data']['price'];
+	/** Puuttuva hinta = "Tarjouksen mukaan". */
+	price?: Service['data']['price'];
 }
 const { price } = Astro.props;
 ---
@@ -10,7 +11,12 @@ const { price } = Astro.props;
 <div class="price-box">
 	<h2>Hinta</h2>
 	{
-		price.tiers ? (
+		!price ? (
+			<>
+				<p class="price">{quotePriceText}</p>
+				<p class="basis">Laajuus ja hinta sovitaan tarpeenne mukaan.</p>
+			</>
+		) : price.tiers ? (
 			<>
 				<table class="tiers">
 					<caption>{price.basis}</caption>
@@ -33,7 +39,7 @@ const { price } = Astro.props;
 			</>
 		)
 	}
-	{price.isProposal && <p class="indicative">{indicativePriceNote}</p>}
+	{price?.isProposal && <p class="indicative">{indicativePriceNote}</p>}
 </div>
 
 <style>

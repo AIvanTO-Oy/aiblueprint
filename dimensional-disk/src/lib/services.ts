@@ -54,10 +54,15 @@ export async function getServicesInStepOrder(): Promise<{ service: Service; step
 	return groups.flatMap((g) => g.services.map((service) => ({ service, step: g.step })));
 }
 
+/** Hintataulukon rivit: vain palvelut, joilla on hinta. */
+export async function getPricedServicesInStepOrder(): Promise<{ service: Service; step: Step }[]> {
+	return (await getServicesInStepOrder()).filter((r) => r.service.data.price);
+}
+
 /** Alin hinta kaikista palveluista (etusivun "alk. … €"). Luetaan palvelujen price.from-kentästä. */
 export async function getLowestPrice(): Promise<number> {
 	const services = await getServices();
-	return Math.min(...services.map((s) => s.data.price.from));
+	return Math.min(...services.flatMap((s) => (s.data.price ? [s.data.price.from] : [])));
 }
 
 /** Euromäärä suomalaisittain: 1800 → "1 800 €". */
@@ -80,8 +85,12 @@ export function stepUrl(step: Step): string {
 
 /** Hintateksti listauksiin (hintataulukko, askelpolut). */
 export function priceText(service: Service): string {
-	return service.data.price.tableDisplay ?? service.data.price.display;
+	const { price } = service.data;
+	return price ? (price.tableDisplay ?? price.display) : quotePriceText;
 }
+
+/** Näytetään palvelulle, jolla ei ole hintaa (price puuttuu). */
+export const quotePriceText = 'Tarjouksen mukaan';
 
 /** Näytetään hinnan yhteydessä, kun `price.isProposal` on true. */
 export const indicativePriceNote =
@@ -90,6 +99,8 @@ export const indicativePriceNote =
 /** Yksinkertaiset viivaikonit (24×24) palvelukohtaisesti. */
 export const serviceIcons: Record<string, string> = {
 	'ai-lahtopiste': 'M4 16a8 8 0 1 1 16 0M12 16l4-5M12 16h.01',
+	'johdon-strategiatyopaja':
+		'M3 20h18M5 20v-6h14v6M8 14v-2a4 4 0 0 1 8 0v2M12 4v2M6.5 6.5l1.4 1.4M17.5 6.5l-1.4 1.4',
 	'ai-tiekartta':
 		'M5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM19 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM7 17h8a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h8',
 	tekoalyvaatimukset: 'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6zM9 12l2 2 4-4',
