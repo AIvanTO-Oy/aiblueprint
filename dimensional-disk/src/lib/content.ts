@@ -6,6 +6,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 
 export type Theme = CollectionEntry<'themes'>;
 export type Story = CollectionEntry<'stories'>;
+export type Program = CollectionEntry<'programs'>;
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -37,4 +38,15 @@ export function themeUrl(theme: Theme | string): string {
 
 export function storyUrl(story: Story): string {
 	return `${base}/ratkaisut/${story.data.theme.id}/${story.id}/`;
+}
+
+/** Kokonaispalvelut order-kentän mukaan. Osoite: /ratkaisut/<tiedostonimi>/. */
+export async function getPrograms(): Promise<Program[]> {
+	const programs = await getCollection('programs');
+	return programs.sort((a, b) => a.data.order - b.data.order);
+}
+
+export function programUrl(program: Program | string): string {
+	const id = typeof program === 'string' ? program : program.id;
+	return `${base}/ratkaisut/${id}/`;
 }

@@ -11,6 +11,7 @@ const id = `art-${slug}`;
 
 const labels: Record<string, string> = {
 	'ai-lahtopiste': 'VALMIUSARVIO',
+	'johdon-strategiatyopaja': 'JOHDON TYÖPAJA',
 	'ai-tiekartta': 'AI-TIEKARTTA',
 	tekoalyvaatimukset: 'AI ACT',
 	'digitaalinen-tyokaveri': 'TYÖKAVERI',
@@ -67,6 +68,28 @@ const stars = Array.from({ length: 12 }, (_, k) => {
 					<path d="M66 239 v5 M66 248 v0.5" stroke="#ffffff" stroke-width="2.4" fill="none" />
 					<rect x="84" y="240" width="170" height="8" rx="4" fill="#f7e6dc" />
 				</g>
+			</g>
+		)
+	}
+
+	{
+		slug === 'johdon-strategiatyopaja' && (
+			<g>
+				<rect x="96" y="132" width="168" height="62" rx="31" fill="#1c3453" />
+				<g fill="#3a5a85">
+					<circle cx="112" cy="112" r="12" />
+					<circle cx="156" cy="104" r="12" />
+					<circle cx="204" cy="104" r="12" />
+					<circle cx="248" cy="112" r="12" />
+					<circle cx="112" cy="214" r="12" />
+					<circle cx="248" cy="214" r="12" />
+				</g>
+				<circle cx="180" cy="222" r="14" fill="#c8764b" />
+				<path d="M150 163 h60" stroke="#ffffff" stroke-width="4" stroke-linecap="round" />
+				<path d="M172 152 l8 -8 l8 8" fill="none" stroke="#e79664" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+				<rect x="64" y="248" width="72" height="12" rx="6" fill="#e3e8ef" />
+				<rect x="144" y="248" width="72" height="12" rx="6" fill="#c8764b" />
+				<rect x="224" y="248" width="72" height="12" rx="6" fill="#e3e8ef" />
 			</g>
 		)
 	}

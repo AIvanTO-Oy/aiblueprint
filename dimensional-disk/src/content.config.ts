@@ -7,6 +7,7 @@ import { z } from 'astro/zod';
 //   services – palvelut, jokainen kuuluu yhteen askeleeseen
 //   themes   – teemat (esim. Projektityö), osoite = tiedostonimi
 //   stories  – tarinat teeman alla, osoite = tiedostonimi
+//   programs – kokonaispalvelut, jotka kulkevat kaikkien askelten läpi (Ratkaisut-osiossa)
 // Uusi teema tai tarina = yksi uusi Markdown-tiedosto, sivupohjiin ei tarvitse koskea.
 //
 // Säännöt:
@@ -56,7 +57,9 @@ const services = defineCollection({
 				note: z.string().optional(),
 			})
 			.optional(),
-		price: z.object({
+		// Puuttuva hinta = "Tarjouksen mukaan": palvelu ei näy hintataulukossa eikä vaikuta etusivun alkaen-hintaan.
+		price: z
+			.object({
 			display: z.string(), // näytettävä hintateksti
 			basis: z.string(), // hinnoitteluperuste
 			from: z.number(), // alin hinta euroina (etusivun "alkaen"-luku lasketaan tästä)
@@ -65,7 +68,8 @@ const services = defineCollection({
 			tableDisplay: z.string().optional(), // hintataulukon teksti, jos poikkeaa display-tekstistä
 			tiers: z.array(z.object({ label: z.string(), price: z.string() })).optional(),
 			isProposal: z.boolean().default(false), // true = suuntaa antava hinta, tarkennetaan projektin määrittelyssä
-		}),
+			})
+			.optional(),
 		// Toimintakehotus vie aina yhteydenottolomakkeelle (ei suoria sähköpostilinkkejä).
 		cta: z.object({
 			heading: z.string(),
@@ -126,11 +130,113 @@ const stories = defineCollection({
 		}),
 		pathHeading: z.string(), // askelpolun otsikko
 		// Tarinakohtaiset askelkysymykset ja -hyödyt (ohittavat askeleen yleiset)
-		steps: z.array(z.object({ step: reference('steps'), question: z.string(), benefit: z.string() })).optional(),
+		steps: z
+			.array(
+				z.object({
+					step: reference('steps'),
+					question: z.string(),
+					benefit: z.string(),
+				}),
+			)
+			.optional(),
 		cta: z.object({ text: z.string(), button: z.string() }),
 		otherLinkText: z.string(), // linkki toiseen tilanteeseen
 		seo,
 	}),
 });
 
-export const collections = { steps, services, themes, stories };
+// Kokonaispalvelu: kulkee kaikkien neljän askeleen läpi, joten se ei sovi services-skeemaan
+// (palvelu kuuluu yhteen askeleeseen ja sillä on hinta). Näytetään Ratkaisut-sivulla teemojen
+// joukossa order-kentän mukaan. Ei hintoja. Sivu: src/pages/ratkaisut/<tiedostonimi>.astro.
+const titledText = z.object({ title: z.string(), text: z.string() });
+const programs = defineCollection({
+	loader: glob({ pattern: '*.md', base: './src/content/programs' }),
+	schema: z.object({
+		order: z.number(), // järjestys Ratkaisut-sivulla teemojen kanssa
+		name: z.string(),
+		shortName: z.string(), // murupolku
+		card: z.object({ lead: z.string(), button: z.string() }), // Ratkaisut-sivun kortti
+		situationCard: z.object({ title: z.string(), text: z.string(), button: z.string() }).optional(), // etusivun tilannekortti
+		servicesTeaser: z.object({
+			heading: z.string(),
+			text: z.string(),
+			button: z.string(),
+		}), // Palvelut-sivun nosto
+		hero: z.object({
+			tagline: z.string(),
+			paragraphs: z.array(z.string()).min(1),
+			primaryCta: z.string(),
+			secondaryCta: z.string(), // ankkuri vaiheosioon
+		}),
+		promise: z.string().optional(), // palvelulupaus heron jälkeen
+		why: z.object({
+			heading: z.string(),
+			text: z.string(),
+			items: z.array(titledText),
+		}),
+		phases: z.object({
+			heading: z.string(),
+			items: z.array(
+				z.object({
+					step: reference('steps'),
+					title: z.string(),
+					text: z.string(),
+					modules: z.array(z.object({ name: z.string(), items: z.array(z.string()) })),
+					outputs: z.string(),
+					leadershipRole: z.string(),
+					limitation: z.string().optional(),
+					related: z.object({ service: reference('services'), text: z.string() }).optional(),
+				}),
+			),
+		}),
+		workshop: z.object({
+			heading: z.string(),
+			text: z.string(),
+			benefits: z.array(z.string()),
+			practicalities: z.array(z.string()),
+			themes: z.array(z.object({ title: z.string(), question: z.string() })),
+			outputs: z.string(),
+			service: reference('services').optional(), // erikseen tilattava työpaja (palvelusivu)
+		}),
+		deliverables: z.object({
+			heading: z.string(),
+			items: z.array(titledText),
+			note: z.string().optional(),
+		}),
+		audience: z.object({
+			heading: z.string(),
+			text: z.string().optional(),
+			items: z.array(titledText),
+		}),
+		packages: z.object({
+			heading: z.string(),
+			items: z.array(
+				z.object({
+					id: z.string().regex(/^[a-z0-9-]+$/),
+					title: z.string(),
+					audience: z.string(),
+					content: z.string(),
+					outputs: z.string().optional(),
+					cta: z.string(), // vie aina yhteydenottolomakkeelle
+					service: reference('services').optional(), // "Lue lisää" -linkki palvelusivulle
+					highlighted: z.boolean().default(false),
+				}),
+			),
+			chooser: z
+				.object({
+					heading: z.string(),
+					items: z.array(z.object({ situation: z.string(), package: z.string() })),
+				})
+				.optional(),
+		}),
+		faq: z.array(z.object({ question: z.string(), answer: z.string() })).optional(),
+		cta: z.object({
+			heading: z.string(),
+			text: z.string(),
+			button: z.string(),
+		}),
+		seo,
+	}),
+});
+
+export const collections = { steps, services, themes, stories, programs };
