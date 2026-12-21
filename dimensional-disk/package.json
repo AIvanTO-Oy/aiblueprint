@@ -14,7 +14,7 @@
   "dependencies": {
     "@fontsource/inter": "^5.3.1",
     "@fontsource/montserrat": "^5.3.1",
-    "astro": "^7.3.5"
+    "astro": "^7.5.2"
   },
   "overrides": {
     "css-select": "^7.0.0",
